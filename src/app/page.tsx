@@ -1,66 +1,154 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import { QRCodeCanvas } from "qrcode.react";
+import { FaUpload } from "react-icons/fa";
+import { useRef, useState } from "react";
 
 export default function Home() {
+  const [linkValue, setLinkValue] = useState<string>("");
+  const [fgColor, setFgColor] = useState<string>("#000000");
+  const [bgColor, setBgColor] = useState<string>("#ffffff");
+  const [logoURL, setLogoURL] = useState<string>("/logo-react.png");
+  const [logoSize, setLogoSize] = useState<number>(38);
+  const qrCodeRef = useRef<HTMLDivElement>(null);
+
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (file) {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        if (reader.result) {
+          setLogoURL(reader.result as string);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleDownload = () => {
+    if (!qrCodeRef.current) return;
+    const canvas = qrCodeRef.current.querySelector("canvas");
+    if (!canvas) return;
+
+    const link = document.createElement("a");
+
+    link.href = canvas.toDataURL("image/png");
+    link.download = "qrcode-generator.png";
+    link.click();
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <main className="container">
+      <section className="title-container">
+        <h1 className="page-title">
+          Gere e customize QR Codes <span>dinâmicos</span>
+        </h1>
+        <img src="/arrow.svg" alt="detail" className="arrow-detail" />
+      </section>
+
+      <section className="qr-code-container">
+        <div className="qr-code">
+          <div className="link-input">
+            <label htmlFor="link">Digite seu link</label>
+            <input
+              type="text"
+              id="link"
+              placeholder="Seu link aqui"
+              value={linkValue}
+              onChange={(e) => setLinkValue(e.target.value)}
             />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+          <div className="qr-code-preview">
+            <p>QR Code Preview</p>
+            <div ref={qrCodeRef}>
+              <QRCodeCanvas
+                value={linkValue}
+                title={linkValue}
+                size={200}
+                bgColor={bgColor}
+                fgColor={fgColor}
+                imageSettings={{
+                  src: logoURL,
+                  x: undefined,
+                  y: undefined,
+                  height: logoSize,
+                  width: logoSize,
+                  opacity: 1,
+                  excavate: true,
+                  crossOrigin: "anonymous",
+                }}
+              />
+            </div>
+          </div>
         </div>
-      </main>
-    </div>
+        <div className="qr-code-customization">
+          <div className="customization-container">
+            <h3>Cores</h3>
+            <div className="input-container colors">
+              <div className="input-box">
+                <label htmlFor="fgColor">Cor principal</label>
+                <input
+                  type="color"
+                  id="fgColor"
+                  className="input-color"
+                  value={fgColor}
+                  onChange={(e) => setFgColor(e.target.value)}
+                />
+              </div>
+              <div className="input-box">
+                <label htmlFor="bgColor">Cor do fundo</label>
+                <input
+                  type="color"
+                  id="bgColor"
+                  className="input-color"
+                  value={bgColor}
+                  onChange={(e) => setBgColor(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="customization-container">
+            <h3>Logo</h3>
+            <div className="input-container">
+              <div className="input-box">
+                <label htmlFor="logo">Insira seu logo</label>
+                <input
+                  type="file"
+                  id="logo"
+                  className="input-file"
+                  accept="image/*"
+                  onChange={handleLogoChange}
+                />
+
+                <button className="input-file-button">
+                  <FaUpload />
+                  Escolher arquivo
+                </button>
+              </div>
+
+              <div className="input-box">
+                <label htmlFor="LogoSize">Tamanho da logo</label>
+                <select
+                  name="LogoSize"
+                  id="LogoSize"
+                  value={logoSize}
+                  onChange={(e) => setLogoSize(Number(e.target.value))}
+                >
+                  <option value="24">24px x 24px</option>
+                  <option value="38">38px x 38px</option>
+                  <option value="50">50px x 50px</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button onClick={handleDownload} className="download-button">
+            Baixar QR Code
+          </button>
+        </div>
+      </section>
+    </main>
   );
 }
